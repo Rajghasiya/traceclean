@@ -1,3 +1,170 @@
 # TraceClean
 
-A tool for scanning and scoring traces for sensitive information.
+TraceClean is a command-line tool for analyzing publicly observable
+digital identity signals associated with usernames and email addresses.
+
+It helps users understand potential exposure patterns and make
+informed decisions to improve their online hygiene.
+
+---
+
+## Overview
+
+TraceClean performs pattern-based analysis on:
+
+- Username presence and reuse across common platforms  
+- Email address structure, provider characteristics, and derived signals  
+
+The tool focuses on:
+- Correlation awareness  
+- Conservative risk scoring  
+- Clear, human-readable output  
+- Practical cleanup guidance  
+
+---
+
+## Installation
+
+### Prerequisites
+- Python 3.9 or later
+- Git
+- Internet connection (for public availability checks)
+
+### Clone the Repository
+```bash
+git clone [text](https://github.com/Rajghasiya/traceclean.git)
+cd traceclean
+```
+
+### Install Dependencies
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+## Usage
+
+### Analyze a Username
+```bash
+python3 src/main.py --username rohit
+```
+
+This checks username presence across supported platforms and
+highlights reuse patterns.
+
+---
+
+### Analyze an Email Address
+```bash
+python3 src/main.py --email example@gmail.com
+```
+
+This performs:
+- Email structure analysis  
+- Provider classification  
+- Sensitivity estimation  
+- Username derivation for correlation  
+
+---
+
+### Select Report Format
+```bash
+python3 src/main.py --email example@gmail.com --report json
+```
+
+Available formats:
+- text (default)
+- json
+
+---
+
+### Save Report Locally
+```bash
+python3 src/main.py --email example@gmail.com --save-report
+```
+
+Reports are saved to:
+```
+reports/traceclean_report_<timestamp>.txt
+```
+
+---
+
+## Output Summary
+
+TraceClean produces:
+- An overall risk level (LOW / MEDIUM / HIGH)
+- Confidence-labeled insights
+- Priority, recommended, and monitoring actions
+
+Example summary:
+```
+Overall Risk Level: MEDIUM
+
+Inference Confidence:
+- Username correlation: Medium confidence
+- Email usage inference: Awareness level
+
+Priority Actions:
+- Review username reuse across platforms
+- Limit exposure on professional profiles
+```
+
+---
+
+## Limitations
+
+TraceClean does not:
+- Access private or authenticated data
+- Verify account ownership
+- Scrape platform content
+- Query breach databases
+
+All results are pattern-based and advisory.
+
+---
+
+## Roadmap
+
+Planned improvements include:
+- Configurable platform selection
+- Extended inference rules
+- Severity-based output filtering
+- Additional export formats
+- Modular extension support
+
+The roadmap is intentionally conservative to maintain clarity
+and reliability.
+
+---
+
+## Disclaimer
+
+This tool is intended for educational and self-assessment purposes.
+Users are responsible for ensuring compliance with applicable laws
+and platform terms of service.
+
+---
+
+## Author
+
+**Rohit Verma**  
+Cybersecurity Researcher focusing on Threat Analysis, OSINT.
+
+---
+
+## Contributions
+
+Contributions are welcome and appreciated.
+
+Meaningful contributions may include:
+- Improvements to code quality and structure  
+- Enhancements to documentation and clarity  
+- Discussion of design trade-offs and edge cases  
+- Suggestions that improve reliability and maintainability  
+
+Please use issues for discussion and pull requests for
+proposed changes, following standard open-source practices.
+
+---
