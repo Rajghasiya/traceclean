@@ -40,6 +40,8 @@ PLATFORM_RISK_WEIGHT = {
     "reddit": 2
 }
 
+DEFAULT_TIMEOUT = 6  # Standard timeout for HTTP requests to avoid hanging
+
 
 def analyze_username_pattern(username: str) -> list:
     """
@@ -83,26 +85,30 @@ def check_profile_exists(url: str) -> Dict:
     try:
         response = requests.get(
             url,
-            timeout=8,
+            timeout=DEFAULT_TIMEOUT,
             headers={
-                "User-Agent": "traceclean-osint/1.0"
+                "User-Agent": "traceclean/1.0 (public-profile-check)"
             }
         )
 
         # 200 usually means profile exists
         if response.status_code == 200:
-            return {"exists": True, "status_code": 200}
+            return {"exists": True, "status_code": 200, "note": None}
 
         # 404 usually means profile does not exist
         if response.status_code == 404:
-            return {"exists": False, "status_code": 404}
+            return {"exists": False, "status_code": 404, "note": None}
 
-        # Any other response is treated as uncertain
-        return {"exists": False, "status_code": response.status_code}
+        # Handle rate limiting or blocking explicitly to inform caller
+        if response.status_code in {429, 403}:
+            return {"exists": False, "status_code": response.status_code, "note": "rate_limited_or_blocked"}
+
+        # Any other response is treated as uncertain, note added for clarity
+        return {"exists": False, "status_code": response.status_code, "note": "uncertain_response"}
 
     except requests.RequestException:
         # Network issues, rate limiting, or blocked requests
-        return {"exists": False, "status_code": None}
+        return {"exists": False, "status_code": None, "note": None}
 
 
 def scan_username(username: str, platforms: List[str]) -> Dict:
@@ -116,6 +122,17 @@ def scan_username(username: str, platforms: List[str]) -> Dict:
     Returns:
         dict: Platform-wise scan results and overall metadata
     """
+    # Normalize input to handle common user input issues
+    username = username.strip().lower()
+
+    # Return empty structured result if username is empty after normalization
+    if not username:
+        return {
+            "results": {},
+            "reuse_count": 0,
+            "username_pattern_risk": []
+        }
+
     results = {}
     reuse_count = 0
 
@@ -123,7 +140,7 @@ def scan_username(username: str, platforms: List[str]) -> Dict:
         pattern = PLATFORM_URL_PATTERNS.get(platform)
 
         if not pattern:
-            # Skip unsupported platforms safely
+            # Skip unsupported platforms safely to avoid errors
             continue
 
         profile_url = pattern.format(username)
@@ -133,7 +150,7 @@ def scan_username(username: str, platforms: List[str]) -> Dict:
         if exists:
             reuse_count += 1
 
-        # Assign confidence levels
+        # Assign confidence levels based on platform reputation
         if platform == "github":
             confidence = "high"
         elif platform in {"linkedin", "instagram"}:
@@ -141,12 +158,16 @@ def scan_username(username: str, platforms: List[str]) -> Dict:
         else:
             confidence = "low"
 
+        # Ensure 'note' field is always present for consistency
+        note = check_result.get("note", None)
+
         results[platform] = {
             "profile_url": profile_url,
             "exists": exists,
             "status_code": check_result["status_code"],
             "platform_risk_weight": PLATFORM_RISK_WEIGHT.get(platform, 1),
-            "confidence": confidence
+            "confidence": confidence,
+            "note": note
         }
 
     username_pattern_risk = analyze_username_pattern(username)

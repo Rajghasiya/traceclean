@@ -1,12 +1,14 @@
 """
-report_generator.py
+email_scan.py
 
-Generates reports based on email and username scan results,
-including advanced ethical enhancements for advisory and user-assisted analysis.
+Implements email scanning logic including validation, provider classification,
+and heuristic risk analysis for email addresses.
 """
 
-
 from typing import Dict
+
+ROLE_KEYWORDS = ["admin", "support", "info", "contact", "help"]
+DEFAULT_EMAIL_SENSITIVITY = "MEDIUM"
 
 
 # --- Email scanning implementation ---
@@ -27,6 +29,13 @@ def scan_email(email: str) -> Dict:
         "likely_used_on": []
     }
 
+    # Normalize input: strip whitespace and lowercase
+    if not isinstance(email, str):
+        return result
+    email = email.strip().lower()
+    if not email:
+        return result
+
     if "@" not in email or email.count("@") != 1:
         return result
 
@@ -34,7 +43,9 @@ def scan_email(email: str) -> Dict:
     result["valid_format"] = True
     result["email_provider"] = domain
 
-    # provider classification
+    # Provider classification:
+    # We classify providers based on known domains to infer user ecosystem
+    # associations and categorize provider types for risk assessment.
     common_providers = {
         "gmail.com": ("Consumer", ["google_services"]),
         "yahoo.com": ("Consumer", []),
@@ -46,11 +57,13 @@ def scan_email(email: str) -> Dict:
     if domain in common_providers:
         provider_type, ecosystems = common_providers[domain]
         result["provider_type"] = provider_type
-        result["likely_used_on"] = ecosystems
+        # Ensure likely_used_on is always a list, even if empty
+        result["likely_used_on"] = list(ecosystems)
+    else:
+        result["likely_used_on"] = []
 
     # role-based emails
-    role_keywords = ["admin", "support", "info", "contact", "help"]
-    if any(local.lower().startswith(k) for k in role_keywords):
+    if any(local.startswith(k) for k in ROLE_KEYWORDS):
         result["role_based_address"] = True
 
     # risk heuristics on local part
@@ -60,10 +73,17 @@ def scan_email(email: str) -> Dict:
     if len(local) < 4:
         result["local_part_risks"].append("Very short local-part, easier to guess")
 
+    # username_candidates generation:
+    # Always include the raw local-part (lowercased).
+    # If dots exist, also include a dot-stripped variant, avoiding duplicates.
+    candidates = [local]
     if "." in local:
-        result["username_candidates"].append(local.replace(".", ""))
+        dot_stripped = local.replace(".", "")
+        if dot_stripped not in candidates:
+            candidates.append(dot_stripped)
+    result["username_candidates"] = candidates
 
-    result["email_sensitivity"] = "MEDIUM"
+    result["email_sensitivity"] = DEFAULT_EMAIL_SENSITIVITY
     return result
 
 

@@ -1,5 +1,7 @@
 # TraceClean
 
+Version: v1.0.1
+
 TraceClean is a command-line tool for analyzing publicly observable
 digital identity signals associated with usernames and email addresses.
 
@@ -20,6 +22,15 @@ The tool focuses on:
 - Conservative risk scoring  
 - Clear, human-readable output  
 - Practical cleanup guidance  
+
+---
+
+## Modules
+
+- scanner: Collects and processes data from various sources.  
+- scorer: Evaluates risk levels based on analysis results.  
+- reports: Generates output in different formats for user interpretation.  
+- utils: Provides helper functions and utilities for core operations.  
 
 ---
 
@@ -156,7 +167,8 @@ Cybersecurity Researcher focusing on Threat Analysis, OSINT.
 
 ## Contributions
 
-Contributions are welcome and appreciated.
+Contributions, reviews, and improvements are welcome.  
+Please use issues for bug reports and pull requests for enhancements.
 
 Meaningful contributions may include:
 - Improvements to code quality and structure  

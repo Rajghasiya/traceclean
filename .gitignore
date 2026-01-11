@@ -3,3 +3,35 @@ __pycache__/
 *.log
 reports/*.txt
 reports/*.json
+# Python bytecode / cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.env
+.venv/
+venv/
+ENV/
+
+# Logs
+*.log
+
+# Test / coverage artifacts
+.coverage
+htmlcov/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Runtime-generated reports
+reports/*.txt
+reports/*.json
+
+# OS-specific files
+.DS_Store
+
+# Editor-specific files
+.vscode/
+.idea/
