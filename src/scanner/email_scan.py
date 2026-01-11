@@ -5,7 +5,66 @@ Generates reports based on email and username scan results,
 including advanced ethical enhancements for advisory and user-assisted analysis.
 """
 
+
 from typing import Dict
+
+
+# --- Email scanning implementation ---
+def scan_email(email: str) -> Dict:
+    """
+    Basic email scanning implementation that validates format,
+    extracts provider info, and produces simple risk heuristics.
+    """
+
+    result: Dict = {
+        "valid_format": False,
+        "email_provider": "Unknown",
+        "provider_type": "Unknown",
+        "role_based_address": False,
+        "email_sensitivity": "Unknown",
+        "local_part_risks": [],
+        "username_candidates": [],
+        "likely_used_on": []
+    }
+
+    if "@" not in email or email.count("@") != 1:
+        return result
+
+    local, domain = email.split("@", 1)
+    result["valid_format"] = True
+    result["email_provider"] = domain
+
+    # provider classification
+    common_providers = {
+        "gmail.com": ("Consumer", ["google_services"]),
+        "yahoo.com": ("Consumer", []),
+        "outlook.com": ("Consumer", []),
+        "icloud.com": ("Consumer", ["apple_services"]),
+        "proton.me": ("Privacy-focused", [])
+    }
+
+    if domain in common_providers:
+        provider_type, ecosystems = common_providers[domain]
+        result["provider_type"] = provider_type
+        result["likely_used_on"] = ecosystems
+
+    # role-based emails
+    role_keywords = ["admin", "support", "info", "contact", "help"]
+    if any(local.lower().startswith(k) for k in role_keywords):
+        result["role_based_address"] = True
+
+    # risk heuristics on local part
+    if any(ch.isdigit() for ch in local):
+        result["local_part_risks"].append("Contains identifiable numbers")
+
+    if len(local) < 4:
+        result["local_part_risks"].append("Very short local-part, easier to guess")
+
+    if "." in local:
+        result["username_candidates"].append(local.replace(".", ""))
+
+    result["email_sensitivity"] = "MEDIUM"
+    return result
 
 
 def _ecosystem_inference(email_data: Dict, username_data: Dict) -> list:

@@ -32,7 +32,7 @@ The tool focuses on:
 
 ### Clone the Repository
 ```bash
-git clone [text](https://github.com/Rajghasiya/traceclean.git)
+git clone https://github.com/Rajghasiya/traceclean.git
 cd traceclean
 ```
 
