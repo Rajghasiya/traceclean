@@ -6,6 +6,8 @@ and heuristic risk analysis for email addresses.
 """
 
 from typing import Dict
+from config import DEFAULT_TIMEOUT, ENABLE_EMAIL_SCAN
+from validators import validate_email
 
 ROLE_KEYWORDS = ["admin", "support", "info", "contact", "help"]
 DEFAULT_EMAIL_SENSITIVITY = "MEDIUM"
@@ -29,14 +31,19 @@ def scan_email(email: str) -> Dict:
         "likely_used_on": []
     }
 
+    # Phase-1: feature toggle
+    if not ENABLE_EMAIL_SCAN:
+        return result
+
     # Normalize input: strip whitespace and lowercase
     if not isinstance(email, str):
         return result
     email = email.strip().lower()
-    if not email:
-        return result
 
-    if "@" not in email or email.count("@") != 1:
+    # Phase-1: centralized validation
+    is_valid, message = validate_email(email)
+    if not is_valid:
+        result["error"] = message
         return result
 
     local, domain = email.split("@", 1)

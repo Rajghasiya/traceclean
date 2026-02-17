@@ -1,6 +1,6 @@
 # TraceClean
 
-Version: v1.0.1
+Version: v1.1.0
 
 TraceClean is a command-line tool for analyzing publicly observable
 digital identity signals associated with usernames and email addresses.
@@ -136,17 +136,29 @@ All results are pattern-based and advisory.
 
 ---
 
-## Roadmap
+## What’s New in v1.1.0
 
-Planned improvements include:
-- Configurable platform selection
-- Extended inference rules
-- Severity-based output filtering
-- Additional export formats
-- Modular extension support
+This release focuses on stability, reporting clarity, and export enhancements.
 
-The roadmap is intentionally conservative to maintain clarity
-and reliability.
+### Improvements
+- Numeric risk scoring (1–100) with calibrated scaling
+- Improved username pattern insight reporting
+- Added observed similar username display
+- Enhanced email footprint summary accuracy
+- Confidence-aware output refinement
+
+### Export Enhancements
+- Markdown (.md) export support
+- PDF export via Pandoc with lightweight rendering engine
+- Deterministic report file generation
+- Improved save-to-file behavior
+
+### Stability Fixes
+- Resolved reporting key mismatches
+- Fixed missing section rendering issues
+- Improved PDF conversion flow reliability
+
+This version prioritizes reliability, clarity, and professional output formatting.
 
 ---
 

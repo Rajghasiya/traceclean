@@ -12,9 +12,13 @@ Design principles:
 
 from typing import Dict
 
-LOW_THRESHOLD = 8
-HIGH_THRESHOLD = 18
+# Numeric risk score bands (interpretation only)
+LOW_MAX = 30
+MODERATE_MAX = 60
 DEFAULT_ETHICAL_TAG = "public_data_only"
+
+# Raw score normalization ceiling
+MAX_RAW_SCORE = 80  # prevents over-saturation
 
 
 def calculate_risk(findings: Dict) -> Dict[str, str]:
@@ -26,31 +30,37 @@ def calculate_risk(findings: Dict) -> Dict[str, str]:
 
     Returns:
         dict: Dictionary containing:
-            - "risk_level" (str): Risk level (LOW, MEDIUM, HIGH)
+            - "risk_score" (int): Numeric risk score (0-100)
+            - "risk_band" (str): Risk band (LOW, MODERATE, HIGH)
             - "ethical_assessment" (str): Fixed string "public_data_only"
     """
 
     if not isinstance(findings, dict):
         # Defensive check: if findings is malformed, return lowest risk
-        return {"risk_level": "LOW", "ethical_assessment": DEFAULT_ETHICAL_TAG}
+        return {
+            "risk_score": 0,
+            "risk_band": "LOW",
+            "ethical_assessment": DEFAULT_ETHICAL_TAG,
+        }
 
-    score = 0
+    raw_score = 0
 
     username_data = findings.get("username")
     if not isinstance(username_data, dict) or not username_data:
         # No valid username data means insufficient signals; assume low risk conservatively
-        return {"risk_level": "LOW", "ethical_assessment": DEFAULT_ETHICAL_TAG}
+        return {
+            "risk_score": 0,
+            "risk_band": "LOW",
+            "ethical_assessment": DEFAULT_ETHICAL_TAG,
+        }
 
     # --- 1. Username reuse across platforms ---
     # More reuse indicates higher exposure, increasing risk score accordingly
     reuse_count = username_data.get("reuse_count", 0)
 
-    if reuse_count >= 5:
-        score += 5
-    elif reuse_count >= 3:
-        score += 3
-    elif reuse_count >= 1:
-        score += 1
+    # Diminishing returns for username reuse
+    if reuse_count >= 1:
+        raw_score += min(reuse_count, 3) * 2
 
     # --- 2. Platform risk weighting ---
     platforms = username_data.get("results", {})
@@ -69,13 +79,13 @@ def calculate_risk(findings: Dict) -> Dict[str, str]:
             platform_risk_weight = data.get("platform_risk_weight", 0)
             confidence = data.get("confidence")
 
-            score += platform_risk_weight
+            raw_score += platform_risk_weight
 
-            # Confidence adjustment reflects certainty about the platform presence
+            # Confidence amplification (capped)
             if confidence == "high":
-                score += 2
+                raw_score += 1
             elif confidence == "medium":
-                score += 1
+                raw_score += 0.5
 
             # Track platform categories for diversity bonus
             category = category_map.get(platform_name)
@@ -84,23 +94,35 @@ def calculate_risk(findings: Dict) -> Dict[str, str]:
 
     # --- Platform diversity bonus ---
     # Presence on multiple platform categories suggests broader exposure, increasing risk
+    # Platform diversity bonus (one-time, capped)
     if len(categories_present) >= 2:
-        score += 2
+        raw_score += 1.5
 
     # --- 3. Username pattern risks ---
     # Patterns in usernames that may be risky add to the score
     pattern_risks = username_data.get("username_pattern_risk", [])
     if not isinstance(pattern_risks, list):
         pattern_risks = []
-    score += len(pattern_risks) * 2
+    # Username pattern risks (capped to avoid runaway scores)
+    raw_score += min(len(pattern_risks), 3) * 2
+
+    # --- Normalize raw score to 0–100 with saturation control ---
+    # Max theoretical raw score capped by MAX_RAW_SCORE
+    normalized = min(int((raw_score / MAX_RAW_SCORE) * 100), 100)
+
+    # Final safety clamp
+    normalized = max(0, min(normalized, 100))
 
     # --- Final risk decision ---
-    # Conservative thresholds to avoid false positives while capturing high risk cases
-    if score >= HIGH_THRESHOLD:
-        risk_level = "HIGH"
-    elif score >= LOW_THRESHOLD:
-        risk_level = "MEDIUM"
+    if normalized <= LOW_MAX:
+        risk_band = "LOW"
+    elif normalized <= MODERATE_MAX:
+        risk_band = "MODERATE"
     else:
-        risk_level = "LOW"
+        risk_band = "HIGH"
 
-    return {"risk_level": risk_level, "ethical_assessment": DEFAULT_ETHICAL_TAG}
+    return {
+        "risk_score": normalized,
+        "risk_band": risk_band,
+        "ethical_assessment": DEFAULT_ETHICAL_TAG,
+    }
