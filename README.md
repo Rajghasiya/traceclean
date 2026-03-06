@@ -58,11 +58,13 @@ pip install -r requirements.txt
 
 ### Analyze a Username
 ```bash
-python3 src/main.py --username rohit
+python3 src/main.py --username name --report text
 ```
 
-This checks username presence across supported platforms and
-highlights reuse patterns.
+Example with PDF export:
+```bash
+python3 src/main.py --username name --report pdf
+```
 
 ---
 
@@ -81,12 +83,26 @@ This performs:
 
 ### Select Report Format
 ```bash
-python3 src/main.py --email example@gmail.com --report json
+python3 src/main.py --email example@gmail.com --report markdown
 ```
 
 Available formats:
 - text (default)
 - json
+- markdown
+- pdf
+
+Examples:
+
+Generate Markdown report:
+```bash
+python3 src/main.py --email example@gmail.com --report markdown --save-report
+```
+
+Generate PDF report:
+```bash
+python3 src/main.py --email example@gmail.com --report pdf
+```
 
 ---
 
@@ -105,13 +121,14 @@ reports/traceclean_report_<timestamp>.txt
 ## Output Summary
 
 TraceClean produces:
-- An overall risk level (LOW / MEDIUM / HIGH)
+- A numeric risk score (1–100)
+- A calibrated risk band (LOW / MEDIUM / HIGH)
 - Confidence-labeled insights
 - Priority, recommended, and monitoring actions
 
 Example summary:
 ```
-Overall Risk Level: MEDIUM
+Overall Risk Score: 62 (MEDIUM)
 
 Inference Confidence:
 - Username correlation: Medium confidence
